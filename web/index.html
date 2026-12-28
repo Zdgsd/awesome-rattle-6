@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Awesome Rattle</title>
+<link rel="canonical" href="https://awesome-rattle.ashutosh.pw/">
+<meta name="description" content="Explore software built with Anthropic’s Rattle, from a SQL database to a ray tracer. Read the source and see what each proof covers.">
 <style>
 *{box-sizing:border-box}body{margin:0 auto;padding:5vw 6vw;max-width:1160px;background:#f9f8f2;color:#182d28;font:17px/1.5 system-ui}a{color:#006958;text-underline-offset:4px}header{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap}h1{font: bold clamp(40px,7vw,84px)/1.1 Georgia;letter-spacing:-.045em;margin:0}p{max-width:72ch}form{display:flex;flex-wrap:wrap;gap:12px;margin:32px 0 12px}input,select,label{font:inherit;padding:12px;border:1px solid #85948d;border-radius:6px;background:white;color:inherit;max-width:100%}input[type=search]{flex:1 1 260px}article{border-top:1px solid #aab7af;padding:20px 0;display:grid;grid-template-columns:30% 1fr;gap:16px}h2,h3,article p{margin:0}h2{margin:38px 0 12px;font: bold 28px Georgia}small,output{font:14px monospace;color:#415d51}small{display:block;margin-top:8px}article p+p{margin-top:8px;color:#425650}strong{color:#92431f} @media(max-width:650px){article{grid-template-columns:1fr;gap:8px}select{width:100%}}
 </style>
@@ -12,7 +14,7 @@
 const form=document.querySelector('form'), [search,task,best]=form.elements, main=document.querySelector('main'), status=document.querySelector('output')
 const add=(parent,tag,text,href)=>{const el=document.createElement(tag);el.textContent=text;if(href)el.href=href;parent.append(el);return el}
 try{
- const {sections,projects}=await (await fetch('catalog.json')).json()
+ const {sections,projects}=await (await fetch('/catalog.json')).json()
  for(const s of sections)task.add(new Option(s.title,s.id))
  function render(){
  main.replaceChildren()
