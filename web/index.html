@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Awesome Rattle</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:5vw 6vw;max-width:1160px;background:#f9f8f2;color:#182d28;font:17px/1.5 system-ui}a{color:#006958;text-underline-offset:4px}header{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap}h1{font: bold clamp(40px,7vw,84px)/1.1 Georgia;letter-spacing:-.045em;margin:0}p{max-width:72ch}form{display:flex;flex-wrap:wrap;gap:12px;margin:32px 0 12px}input,select,label{font:inherit;padding:12px;border:1px solid #85948d;border-radius:6px;background:white;color:inherit;max-width:100%}input[type=search]{flex:1 1 260px}article{border-top:1px solid #aab7af;padding:20px 0;display:grid;grid-template-columns:30% 1fr;gap:16px}h2,h3,article p{margin:0}h2{margin:38px 0 12px;font: bold 28px Georgia}small,output{font:14px monospace;color:#415d51}small{display:block;margin-top:8px}article p+p{margin-top:8px;color:#425650}strong{color:#92431f} @media(max-width:650px){article{grid-template-columns:1fr;gap:8px}select{width:100%}}
+</style>
+<header><h1>Awesome Rattle</h1><a href="https://github.com/ashutoshpw/awesome-rattle">GitHub ↗</a></header>
+<p>Explore Rattle projects, read their code and see where each proof stops. These are research projects. We reviewed source files without running the proofs.</p>
+<form id="filters"><input type="search" placeholder="Search projects or proof topics" aria-label="Search projects"><select aria-label="Task"><option value="">All tasks</option></select><label><input type="checkbox"> Best picks</label></form>
+<output aria-live="polite">Loading…</output><main></main>
+<script type="module">
+const form=document.querySelector('form'), [search,task,best]=form.elements, main=document.querySelector('main'), status=document.querySelector('output')
+const add=(parent,tag,text,href)=>{const el=document.createElement(tag);el.textContent=text;if(href)el.href=href;parent.append(el);return el}
+try{
+ const {sections,projects}=await (await fetch('catalog.json')).json()
+ for(const s of sections)task.add(new Option(s.title,s.id))
+ function render(){
+ main.replaceChildren()
+ const rows=projects.filter(p=>(!task.value||p.section===task.value)&&(!best.checked||p.best)&&[p.name,p.description,p.notes,p.bestFor].join(' ').toLowerCase().includes(search.value.trim().toLowerCase()))
+ status.textContent=rows.length?rows.length+' of '+projects.length+' projects':'No matches. Try a broader search.'
+ for(const s of sections){
+ const group=rows.filter(p=>p.section===s.id).sort((a,b)=>Number(b.best)-Number(a.best))
+ if(!group.length)continue
+ add(main,'h2',s.title)
+ for(const p of group){
+ const item=add(main,'article',''),head=add(item,'div',''),body=add(item,'div','')
+ add(add(head,'h3',''),'a',p.name,p.url)
+ if(p.best)add(head,'strong','Best pick')
+ add(head,'small',p.licenseLabel||p.license)
+ add(body,'p',p.description);if(p.bestFor)add(body,'p',p.bestFor)
+ add(body,'p',p.notes);add(body,'a','Read source ↗',p.source)
+ }
+ }
+ }
+ form.oninput=render;form.onsubmit=e=>e.preventDefault();render()
+}catch{status.textContent='Could not load the catalogue. Open the GitHub list above.'}
+</script></html>

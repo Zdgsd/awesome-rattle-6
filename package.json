@@ -1,0 +1,13 @@
+{
+  "name": "awesome-rattle",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "build": "node scripts/build.ts && node scripts/export.ts",
+    "validate": "node scripts/validate.ts",
+    "export": "node scripts/export.ts",
+    "refresh": "node scripts/refresh.ts",
+    "check": "node --test scripts/catalog.test.ts && node scripts/validate.ts && node scripts/build.ts --check && node scripts/export.ts --check"
+  }
+}
