@@ -1,0 +1,73 @@
+name: Deploy
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "web/**"
+      - "package.json"
+      - "data/**"
+      - "scripts/**"
+      - "vercel.json"
+      - ".github/workflows/deploy.yml"
+  pull_request:
+    paths:
+      - "web/**"
+      - "package.json"
+      - "data/**"
+      - "scripts/**"
+      - "vercel.json"
+      - ".github/workflows/deploy.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: deploy-${{ github.event.pull_request.number || 'production' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  vercel:
+    name: Vercel
+    # Forks can't read the token, and only main goes to production.
+    if: >-
+      (github.event_name == 'push') ||
+      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: npm run check
+      - name: Resolve Vercel project
+        id: project
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: node scripts/vercel-project.mjs
+      - uses: W3Dev/vercel-deploy@main
+        id: deploy
+        with:
+          vercel_token: ${{ secrets.VERCEL_TOKEN }}
+          vercel_org_id: team_XlKdoQLCLOaHFIGh0cZ5SJuv
+          vercel_project_id: ${{ steps.project.outputs.id }}
+          vercel_project_name: awesome-rattle
+          # This version works with a token that is limited to this one project; 54.6.1, the default, does not.
+          vercel_cli_version: "69.10.0"
+          package_manager: bun
+          node_version: "24"
+          install_command: npm run check
+          environment: ${{ github.event_name == 'pull_request' && 'preview' || 'production' }}
+
+      - name: Attach production hostname
+        if: github.event_name != 'pull_request'
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: node scripts/vercel-project.mjs domain
